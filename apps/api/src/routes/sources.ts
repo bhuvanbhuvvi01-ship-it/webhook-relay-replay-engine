@@ -62,9 +62,9 @@ const routes: FastifyPluginAsync = async (app) => {
     const rows = await db
       .select({
         source: sources,
-        destinationCount: sql<number>`(select count(*)::int from ${destinations} d where d.source_id = ${sources.id})`,
-        eventCount: sql<number>`(select count(*)::int from ${events} e where e.source_id = ${sources.id})`,
-        lastEventAt: sql<Date | null>`(select max(e.received_at) from ${events} e where e.source_id = ${sources.id})`,
+        destinationCount: sql<number>`(select count(*)::int from ${destinations} d where d.source_id = sources.id)`,
+        eventCount: sql<number>`(select count(*)::int from ${events} e where e.source_id = sources.id)`,
+        lastEventAt: sql<Date | null>`(select max(e.received_at) from ${events} e where e.source_id = sources.id)`,
       })
       .from(sources)
       .orderBy(desc(sources.createdAt));

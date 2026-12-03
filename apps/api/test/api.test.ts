@@ -186,6 +186,22 @@ describe('sources & destinations', () => {
     expect(rotated.json().source.signingSecret).not.toBe(source.signingSecret);
   });
 
+  it('lists sources with accurate destination and event counts', async () => {
+    const admin = await register(ctx.app, 'admin@acme.io');
+    const source = await createSource(admin.token);
+    await createSource(admin.token, 'other-src');
+    await addDestination(admin.token, source.id);
+    await addDestination(admin.token, source.id, 'http://127.0.0.1:9/two');
+    await ctx.app.inject({ method: 'POST', url: `/api/sources/${source.id}/test-event`, headers: bearer(admin.token) });
+    const list = await ctx.app.inject({ method: 'GET', url: '/api/sources', headers: bearer(admin.token) });
+    const bySlug = Object.fromEntries(
+      (list.json().data as { slug: string; destinationCount: number; eventCount: number; lastEventAt: string | null }[]).map((s) => [s.slug, s]),
+    );
+    expect(bySlug.stripe).toMatchObject({ destinationCount: 2, eventCount: 1 });
+    expect(bySlug.stripe!.lastEventAt).not.toBeNull();
+    expect(bySlug['other-src']).toMatchObject({ destinationCount: 0, eventCount: 0, lastEventAt: null });
+  });
+
   it('rejects private destination URLs when SSRF protection is on', async () => {
     const strict = await createTestContext({ ALLOW_PRIVATE_DESTINATIONS: 'false' });
     try {
