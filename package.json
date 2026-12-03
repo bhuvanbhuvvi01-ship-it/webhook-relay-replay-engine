@@ -1,0 +1,26 @@
+{
+  "name": "webhook-relay-replay-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reliable webhook ingestion, fan-out delivery with exponential backoff, dead-letter queue and one-click replay.",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:worker": "npm run dev:worker --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "db:migrate": "npm run db:migrate --workspace apps/api",
+    "seed": "npm run seed --workspace apps/api",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces",
+    "dev:receiver": "npm run dev:receiver --workspace apps/api",
+    "send-webhook": "npm run send-webhook --workspace apps/api --"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
