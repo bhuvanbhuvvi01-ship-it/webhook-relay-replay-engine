@@ -2,6 +2,9 @@
 
 **Never lose a webhook again.** Relay sits between third-party providers (Stripe, GitHub, Shopify and others) and your services. It verifies every signature, stores the exact raw payload, and fans each event out to any number of destinations. Failed deliveries retry with exponential backoff, and anything that still fails lands in a dead-letter queue where you can fix and replay it with one click.
 
+### 🔴 Live demo: **https://web-production-f8878b55.up.railway.app**
+Create an account to explore it read-only: new sign-ups join as viewers. The demo workspace is seeded with three providers and 24 hours of delivery history, including retries and dead letters. It's hosted on Railway: the API, worker, PostgreSQL and Redis are each separate services.
+
 ![CI](https://github.com/bhuvanbhuvvi01-ship-it/webhook-relay-replay-engine/actions/workflows/ci.yml/badge.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
