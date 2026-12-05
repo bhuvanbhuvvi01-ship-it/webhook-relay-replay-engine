@@ -344,6 +344,22 @@ describe('events & replay', () => {
   });
 });
 
+describe('management API rate limit', () => {
+  it('returns 429 once a client exceeds RATE_LIMIT_PER_MINUTE', async () => {
+    const limited = await createTestContext({ RATE_LIMIT_PER_MINUTE: '3' });
+    try {
+      const admin = await register(limited.app, 'admin@acme.io');
+      const codes: number[] = [];
+      for (let i = 0; i < 5; i++) {
+        codes.push((await limited.app.inject({ method: 'GET', url: '/api/sources', headers: bearer(admin.token) })).statusCode);
+      }
+      expect(codes.at(-1)).toBe(429);
+    } finally {
+      await limited.close();
+    }
+  });
+});
+
 describe('stats', () => {
   it('returns totals and a 24-point hourly series', async () => {
     const admin = await register(ctx.app, 'admin@acme.io');

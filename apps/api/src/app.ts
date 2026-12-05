@@ -55,8 +55,14 @@ export async function buildApp(ctx: Omit<AppContext, 'queue'> & { queue?: Delive
     credentials: true,
   });
 
+  // Global limit for every route; ingest and auth routes override it via route config.
+  // (Setting route.config from an onRoute hook does not work: the plugin's own onRoute
+  // hook has already run by then, which silently disabled the management limit.)
   await app.register(rateLimit, {
-    global: false,
+    global: true,
+    max: config.RATE_LIMIT_PER_MINUTE,
+    timeWindow: '1 minute',
+    allowList: (req) => req.url === '/health',
     redis: context.redis,
     nameSpace: 'relay:ratelimit:',
     skipOnError: true,
@@ -105,12 +111,6 @@ export async function buildApp(ctx: Omit<AppContext, 'queue'> & { queue?: Delive
   // Management API (JWT + RBAC, per-client rate limit).
   await app.register(
     async (api) => {
-      api.addHook('onRoute', (route) => {
-        route.config = {
-          ...(route.config as object),
-          rateLimit: { max: config.RATE_LIMIT_PER_MINUTE, timeWindow: '1 minute' },
-        } as typeof route.config;
-      });
       await api.register(authRoutes, { prefix: '/auth' });
       await api.register(userRoutes, { prefix: '/users' });
       await api.register(sourceRoutes, { prefix: '/sources' });
